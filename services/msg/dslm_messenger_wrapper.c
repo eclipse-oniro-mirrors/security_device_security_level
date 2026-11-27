@@ -44,6 +44,10 @@ uint32_t InitMessenger(const MessageReceiver messageReceiver, const StatusReceiv
     };
     InitMutex(&g_mutex);
     LockMutex(&g_mutex);
+    if (g_messenger != NULL) {
+        DestroyMessenger(g_messenger);
+        g_messenger = NULL;
+    }
     g_messenger = CreateMessenger(&config);
     UnlockMutex(&g_mutex);
     if (g_messenger == NULL) {
