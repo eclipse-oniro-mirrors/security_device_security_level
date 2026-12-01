@@ -34,6 +34,8 @@ extern int32_t OnPeerStatusReceiver(const DeviceIdentify *deviceId, uint32_t sta
 namespace OHOS {
 namespace Security {
 namespace DslmUnitTest {
+static DslmMsgInterfaceMock *g_currentMock = nullptr;
+
 static DslmMsgInterface *GetDslmMsgInterface()
 {
     return reinterpret_cast<DslmMsgInterfaceMock *>(g_messenger);
@@ -42,12 +44,16 @@ static DslmMsgInterface *GetDslmMsgInterface()
 DslmMsgInterfaceMock::DslmMsgInterfaceMock()
 {
     g_messenger = reinterpret_cast<Messenger *>(this);
+    g_currentMock = this;
     ON_CALL(*this, IsMessengerReady).WillByDefault(Return(true));
 }
 
 DslmMsgInterfaceMock::~DslmMsgInterfaceMock()
 {
     g_messenger = nullptr;
+    if (g_currentMock == this) {
+        g_currentMock = nullptr;
+    }
 }
 
 void DslmMsgInterfaceMock::MakeMsgLoopback() const
@@ -92,7 +98,7 @@ extern "C" {
 Messenger *CreateMessengerImpl(const MessengerConfig *config)
 {
     (void)config;
-    return g_messenger;
+    return reinterpret_cast<Messenger *>(g_currentMock);
 }
 
 void DestroyMessengerImpl(Messenger *messenger)
