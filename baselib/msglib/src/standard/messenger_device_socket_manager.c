@@ -689,6 +689,8 @@ void *BindSyncWithPthread(void *arg)
         SECURITY_LOG_ERROR("Bind sync with pthread invalid params");
         return NULL;
     }
+    static Mutex mutex = INITED_MUTEX;
+    LockMutex(&mutex);
     DeviceSocketManager *inst = GetDeviceSocketManagerInstance();
     DeviceIdentify *devId = (DeviceIdentify *)arg;
 
@@ -702,12 +704,14 @@ void *BindSyncWithPthread(void *arg)
     }
 
     if (succ) {
+        UnlockMutex(&mutex);
         return NULL;
     }
 
     if (PrepareBindSocket(inst->primarySockName, &identity, &socket, false) == 0) {
         (void)BindSync(socket, &identity);
     }
+    UnlockMutex(&mutex);
     return NULL;
 }
 
